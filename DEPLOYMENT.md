@@ -4,27 +4,23 @@ The iOS app (see `IOS_APP_STORE.md`) is a thin native shell that loads this
 web app over HTTPS — it has no bundled UI of its own. **Deploy this first**;
 everything else depends on having a real, working URL.
 
-## 1. Switch the database off local SQLite
+## 1. Get a Postgres database
 
-SQLite (`prisma/schema.prisma`) is fine for local development but doesn't
-work on most serverless hosts (no persistent disk). Point it at a real
-Postgres database before deploying — [Vercel Postgres](https://vercel.com/storage/postgres),
-[Neon](https://neon.tech), and [Supabase](https://supabase.com) all have free
-tiers that work well with Prisma.
+`prisma/schema.prisma` is already set to `postgresql` (SQLite doesn't work on
+serverless hosts — no persistent disk). The fastest free option:
 
-```prisma
-// prisma/schema.prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-```
-
-Then:
+1. Go to [neon.tech](https://neon.tech), sign up, create a project. No credit
+   card required.
+2. Copy the connection string it gives you (starts with `postgresql://`).
+3. Locally, run once to create the tables:
 
 ```bash
-npx prisma db push   # creates the tables in your new Postgres database
+DATABASE_URL="<your neon connection string>" npx prisma db push
 ```
+
+([Vercel Postgres](https://vercel.com/storage/postgres) and
+[Supabase](https://supabase.com) work the same way if you'd rather keep
+everything under one provider.)
 
 ## 2. Deploy to Vercel (recommended — this app is a standard Next.js app)
 
@@ -37,16 +33,11 @@ npx prisma db push   # creates the tables in your new Postgres database
    - `NEXTAUTH_URL` — the URL Vercel gives you, e.g. `https://networknext.vercel.app`
    - `CRON_SECRET` — any random string, used to protect the daily-followups endpoint
 4. Deploy. Vercel builds with `npm run build` automatically (already verified
-   working in this repo).
-5. Add a Vercel Cron Job (Project Settings → Cron Jobs) hitting
-   `/api/cron/daily-followups` once a day with header
-   `Authorization: Bearer <CRON_SECRET>`, or use `vercel.json`:
-
-```json
-{
-  "crons": [{ "path": "/api/cron/daily-followups", "schedule": "0 8 * * *" }]
-}
-```
+   working in this repo). The daily follow-up job is already wired up via
+   `vercel.json` — Vercel calls `/api/cron/daily-followups` every day at
+   8am UTC and automatically sends `Authorization: Bearer $CRON_SECRET`, as
+   long as you set the `CRON_SECRET` env var in step 3. Nothing further to
+   configure.
 
 (Any other Node host — Railway, Fly.io, Render, a VPS with `npm run build && npm start` — works too; Vercel is just the path of least resistance for Next.js.)
 
