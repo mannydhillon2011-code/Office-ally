@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add Patient{% endblock %}
+{% block content %}
+  <h1>Add Patient</h1>
+  <form method="post" class="card">
+    <div class="row">
+      <div>
+        <label for="first_name">First name</label>
+        <input type="text" id="first_name" name="first_name" required>
+      </div>
+      <div>
+        <label for="last_name">Last name</label>
+        <input type="text" id="last_name" name="last_name" required>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="mrn">MRN (optional)</label>
+        <input type="text" id="mrn" name="mrn">
+      </div>
+      <div>
+        <label for="dob">Date of birth (optional)</label>
+        <input type="date" id="dob" name="dob">
+      </div>
+    </div>
+    <button class="btn" type="submit">Save Patient</button>
+  </form>
+{% endblock %}

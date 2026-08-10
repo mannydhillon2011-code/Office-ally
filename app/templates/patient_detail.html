@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block content %}
+  <h1>{{ patient.full_name }}</h1>
+  <p class="hint">
+    {% if patient.mrn %}MRN: {{ patient.mrn }}{% endif %}
+    {% if patient.dob %} &nbsp;|&nbsp; DOB: {{ patient.dob.strftime("%m/%d/%Y") }}{% endif %}
+  </p>
+
+  <div class="week-nav">
+    <a class="btn small secondary" href="{{ url_for('main.patient_detail', patient_id=patient.id, week_start=prev_week.isoformat()) }}">&laquo; Prev week</a>
+    <strong>Week of {{ week_start.strftime("%B %d, %Y") }}</strong>
+    <a class="btn small secondary" href="{{ url_for('main.patient_detail', patient_id=patient.id, week_start=next_week.isoformat()) }}">Next week &raquo;</a>
+    <a class="btn small" href="{{ url_for('main.patient_weekly_report', patient_id=patient.id, week_start=week_start.isoformat()) }}">Download Weekly PDF</a>
+    <a class="btn small secondary" href="{{ url_for('main.new_medication', patient_id=patient.id) }}">+ Add Medication</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Day</th><th>Medication</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Time</th><th>Notes</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for day, day_label in week_days %}
+        {% set day_entries = entries_by_date.get(day, []) %}
+        {% if day_entries %}
+          {% for entry in day_entries %}
+            <tr>
+              {% if loop.first %}
+                <td class="day-heading" rowspan="{{ day_entries|length }}">{{ day_label }}</td>
+              {% endif %}
+              <td>{{ entry.medication_name }}</td>
+              <td>{{ entry.dose or "-" }}</td>
+              <td>{{ entry.frequency or "-" }}</td>
+              <td>{{ entry.route or "-" }}</td>
+              <td>{{ entry.time_of_day or "-" }}</td>
+              <td>{{ entry.notes or "-" }}</td>
+              <td>
+                <form class="inline" method="post" action="{{ url_for('main.delete_medication', patient_id=patient.id, entry_id=entry.id) }}" onsubmit="return confirm('Delete this entry?');">
+                  <button class="btn small danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="day-heading">{{ day_label }}</td>
+            <td colspan="7" class="hint">No medications recorded</td>
+          </tr>
+        {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,14 @@
+  <div class="row">
+    <div>
+      <label>Patient</label>
+      <select name="patient_id" required>
+        {% for p in patients %}
+          <option value="{{ p.id }}">{{ p.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Date</label>
+      <input type="date" name="entry_date" value="{{ today.isoformat() }}" required>
+    </div>
+  </div>

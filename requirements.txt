@@ -1,0 +1,12 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+reportlab==4.2.2
+pdfplumber==0.11.4
+python-dateutil==2.9.0.post0
+pymupdf==1.24.9
+pytesseract==0.3.13
+Pillow==10.4.0
+
+# Only needed for scripts/scrape_office_ally.py (optional bulk-scrape helper)
+playwright==1.47.0
+python-dotenv==1.0.1

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Add Medication{% endblock %}
+{% block content %}
+  <h1>Add Medication &mdash; {{ patient.full_name }}</h1>
+  <form method="post" class="card">
+    <label for="entry_date">Date</label>
+    <input type="date" id="entry_date" name="entry_date" value="{{ today.isoformat() }}" required>
+
+    <div class="row">
+      <div>
+        <label for="medication_name">Medication name</label>
+        <input type="text" id="medication_name" name="medication_name" required>
+      </div>
+      <div>
+        <label for="dose">Dose</label>
+        <input type="text" id="dose" name="dose" placeholder="e.g. 10mg">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="frequency">Frequency</label>
+        <input type="text" id="frequency" name="frequency" placeholder="e.g. twice daily">
+      </div>
+      <div>
+        <label for="route">Route</label>
+        <input type="text" id="route" name="route" placeholder="e.g. oral">
+      </div>
+      <div>
+        <label for="time_of_day">Time</label>
+        <input type="text" id="time_of_day" name="time_of_day" placeholder="e.g. 8am">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="prescriber">Prescriber</label>
+        <input type="text" id="prescriber" name="prescriber">
+      </div>
+      <div>
+        <label for="notes">Notes</label>
+        <input type="text" id="notes" name="notes">
+      </div>
+    </div>
+
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{{ url_for('main.patient_detail', patient_id=patient.id) }}">Cancel</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Import Medications{% endblock %}
+{% block content %}
+  <h1>Import from Office Ally Export</h1>
+  <p class="hint">
+    Upload a medication list exported from Office Ally (CSV or PDF) for one patient/one day.
+    You'll get a chance to review and fix anything before it's saved.
+  </p>
+
+  {% if not patients %}
+    <p class="empty-state">Add a patient first before importing.</p>
+    <a class="btn" href="{{ url_for('main.new_patient') }}">+ Add Patient</a>
+  {% else %}
+    <div class="card">
+      <h2>CSV Import</h2>
+      <form method="post" action="{{ url_for('main.import_csv') }}" enctype="multipart/form-data">
+        {% include "_import_common_fields.html" %}
+        <label for="csv_file">CSV file</label>
+        <input type="file" id="csv_file" name="file" accept=".csv" required>
+        <button class="btn" type="submit">Upload & Preview</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>PDF Import</h2>
+      <form method="post" action="{{ url_for('main.import_pdf') }}" enctype="multipart/form-data">
+        {% include "_import_common_fields.html" %}
+        <label for="pdf_file">PDF file</label>
+        <input type="file" id="pdf_file" name="file" accept=".pdf" required>
+        <button class="btn" type="submit">Upload & Preview</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Or enter manually</h2>
+      <p class="hint">No export available? Add medications for a patient by hand instead.</p>
+      <a class="btn secondary" href="{{ url_for('main.index') }}">Go to Patients</a>
+    </div>
+  {% endif %}
+{% endblock %}

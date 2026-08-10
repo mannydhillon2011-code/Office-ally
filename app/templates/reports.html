@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+  <h1>Weekly Reports</h1>
+
+  <div class="card">
+    <h2>Single Patient</h2>
+    <form method="get" id="patient-report-form" onsubmit="return goToPatientReport();">
+      <div class="row">
+        <div>
+          <label for="patient_id">Patient</label>
+          <select id="patient_id" name="patient_id">
+            {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="week_start">Week starting (Monday)</label>
+          <input type="date" id="week_start" name="week_start" value="{{ week_start.isoformat() }}">
+        </div>
+      </div>
+      <button class="btn" type="submit">Download Weekly PDF</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>All Patients</h2>
+    <form method="get" action="{{ url_for('main.all_patients_weekly_report') }}">
+      <label for="week_start_all">Week starting (Monday)</label>
+      <input type="date" id="week_start_all" name="week_start" value="{{ week_start.isoformat() }}">
+      <button class="btn" type="submit">Download Combined Weekly PDF</button>
+    </form>
+  </div>
+
+  <script>
+    function goToPatientReport() {
+      const patientId = document.getElementById('patient_id').value;
+      const weekStart = document.getElementById('week_start').value;
+      window.location = `/reports/patient/${patientId}/weekly?week_start=${weekStart}`;
+      return false;
+    }
+  </script>
+{% endblock %}

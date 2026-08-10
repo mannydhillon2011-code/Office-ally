@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Review Import{% endblock %}
+{% block content %}
+  <h1>Review Import &mdash; {{ patient.full_name }}</h1>
+  <p class="hint">Date: {{ entry_date.strftime("%m/%d/%Y") }}</p>
+
+  {% if mode == "ocr_office_ally" %}
+    <div class="flash error">
+      This looks like an Office Ally medication screen saved to PDF, which has no
+      selectable text &mdash; it had to be read with OCR. OCR makes mistakes (garbled
+      numbers, swapped words, merged fields), so <strong>check every row against the
+      original before saving</strong>. The raw text each row was read from is shown
+      underneath it so you can cross-check without re-opening the source file.
+    </div>
+  {% elif mode == "text_fallback" %}
+    <div class="flash error">
+      This PDF didn't have a recognizable table, so each line of text was pulled into
+      "Medication name" for you to split into the right columns (dose, frequency, etc.)
+      and remove any lines that aren't medications. Uncheck "Keep" to drop a line.
+    </div>
+  {% else %}
+    <p class="hint">Review the parsed rows below, fix anything that looks wrong, uncheck "Keep" to skip a row, then save.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('main.import_confirm') }}">
+    <input type="hidden" name="patient_id" value="{{ patient.id }}">
+    <input type="hidden" name="entry_date" value="{{ entry_date.isoformat() }}">
+    <input type="hidden" name="source" value="{{ source }}">
+    <input type="hidden" name="row_count" value="{{ rows|length }}">
+
+    <table class="preview-table">
+      <thead>
+        <tr>
+          <th>Keep</th>
+          {% for field in fields %}
+            <th>{{ field.replace('_', ' ')|title }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% set row_index = loop.index0 %}
+          <tr>
+            <td><input type="checkbox" name="keep-{{ row_index }}" checked
+                       onchange="this.form['skip-{{ row_index }}'].value = this.checked ? '' : '1'"></td>
+            <input type="hidden" name="skip-{{ row_index }}" value="">
+            {% for field in fields %}
+              <td><input type="text" name="{{ field }}-{{ row_index }}" value="{{ row[field] }}"></td>
+            {% endfor %}
+          </tr>
+          {% if raw_blocks and raw_blocks[row_index] %}
+            <tr>
+              <td></td>
+              <td colspan="{{ fields|length }}" class="hint" style="white-space: pre-wrap;">Source OCR text: {{ raw_blocks[row_index] }}</td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <button class="btn" type="submit">Save {{ rows|length }} Entries</button>
+    <a class="btn secondary" href="{{ url_for('main.import_select') }}">Cancel</a>
+  </form>
+{% endblock %}

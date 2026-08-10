@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+  <h1>Patients</h1>
+
+  {% if patients %}
+    <table>
+      <thead>
+        <tr><th>Name</th><th>MRN</th><th>DOB</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+          <tr>
+            <td><a href="{{ url_for('main.patient_detail', patient_id=p.id) }}">{{ p.full_name }}</a></td>
+            <td>{{ p.mrn or "-" }}</td>
+            <td>{{ p.dob.strftime("%m/%d/%Y") if p.dob else "-" }}</td>
+            <td><a class="btn small" href="{{ url_for('main.patient_detail', patient_id=p.id) }}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">No patients yet. Add one to get started.</p>
+  {% endif %}
+
+  <a class="btn" href="{{ url_for('main.new_patient') }}">+ Add Patient</a>
+{% endblock %}
