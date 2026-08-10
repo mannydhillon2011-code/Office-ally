@@ -85,4 +85,14 @@ down.
 Any Next.js host works (Vercel, Fly, Railway, a VPS). For production, switch
 `prisma/schema.prisma`'s datasource to Postgres/MySQL and set `DATABASE_URL`
 accordingly, then run `npx prisma db push` (or `migrate deploy` once you
-introduce migrations).
+introduce migrations). Full walkthrough: **`DEPLOYMENT.md`**.
+
+## iOS app
+
+`ios/` is a [Capacitor](https://capacitorjs.com) shell that wraps the
+deployed web app for the App Store — it has no bundled UI of its own, it
+just loads the live URL in a native container (`capacitor.config.ts`).
+Building and submitting it requires a Mac with Xcode and your own Apple
+Developer account; see **`IOS_APP_STORE.md`** for the full walkthrough,
+including why a plain wrapper is a real App Review rejection risk (Guideline
+4.2) and what to add before submitting.
