@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  // Sender identity used on outgoing follow-up emails
+  senderName  String?
+  senderTitle String?
+
+  // Booking availability (simple weekly window, stored as JSON string)
+  // e.g. {"days":[1,2,3,4,5],"startHour":9,"endHour":17,"timezone":"America/Los_Angeles","meetingLengthMin":30}
+  availability String?
+
+  // SMTP credentials for sending follow-up emails on the user's behalf
+  smtpHost String?
+  smtpPort Int?
+  smtpUser String?
+  smtpPass String?
+  smtpFrom String?
+
+  contacts  Contact[]
+  meetings  Meeting[]
+}
+
+enum FollowUpStatus {
+  DRAFT
+  APPROVED
+  SENT
+  SKIPPED
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name      String
+  email     String?
+  company   String?
+  title     String?
+  metAt     String? // e.g. "SaaStr Annual", "LinkedIn"
+  metOn     DateTime @default(now())
+  notes     String?
+  linkedinUrl String?
+
+  followUps FollowUp[]
+  meetings  Meeting[]
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model FollowUp {
+  id        String         @id @default(cuid())
+  contactId String
+  contact   Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  subject   String
+  body      String
+  status    FollowUpStatus @default(DRAFT)
+  scheduledFor DateTime
+  sentAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([contactId])
+}
+
+enum MeetingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Meeting {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  bookingToken String      @unique @default(cuid())
+  status       MeetingStatus @default(PENDING)
+  startsAt     DateTime?
+  durationMin  Int          @default(30)
+  notes        String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([contactId])
+}
