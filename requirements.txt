@@ -9,4 +9,3 @@ Pillow==10.4.0
 
 # Only needed for scripts/scrape_office_ally.py (optional bulk-scrape helper)
 playwright==1.47.0
-python-dotenv==1.0.1

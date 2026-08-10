@@ -72,34 +72,45 @@ is both faster and far more accurate.
 For pulling medication lists for your whole patient panel instead of one
 chart at a time, two scripts under `scripts/` chain together:
 
-### 1. `scripts/scrape_office_ally.py` (skeleton -- needs your selectors)
+### 1. `scripts/scrape_office_ally.py`
 
-Logs into Office Ally with Playwright and saves each patient's Medications
-screen as a PDF. **This is deliberately left as a skeleton**, not a finished
-script: it was written without access to Office Ally's real login page or
-patient list page, and hardcoding guessed selectors against a live system
-holding real patient data isn't something to do blind. The script's docstring
-explains how to fill in the ~4 real selectors yourself in about 5 minutes
-using `playwright codegen` (records your clicks as code, no coding required).
+Uses two URLs confirmed from real screenshots of this practice's Office Ally
+account:
+- the patient list (`ManagePatients.aspx`, with a "Show All" control), and
+- the fact that a patient's Medications screen is reachable directly by URL
+  once you have their Patient ID (`PatientChart_Medications.aspx?...&PID=...`)
+  -- no need to click through each chart individually.
 
-It reads credentials from environment variables (`OFFICE_ALLY_USERNAME` /
-`OFFICE_ALLY_PASSWORD`, or a local `.env` file -- see `.env.example`) --
-never paste credentials into a chat or commit them to this repo.
+**Login is done by hand, on purpose.** The script never types your username
+or password anywhere -- it opens a real, visible browser window, and waits
+for you to log in yourself (including 2FA/CAPTCHA if your account has any)
+before it takes over. This sidesteps guessing login-field selectors on a
+live account, and means no credentials are ever read or stored by this
+script or any config file.
+
+What's *not* yet verified: the exact table markup on the patient list page.
+The script's `PATIENT_ROW_SELECTOR` is written to work against a plain HTML
+table, which is how ASP.NET grids like this one typically render, but it
+hasn't been run against the real page yet -- if it comes back with zero or
+wrong patients, that's the first thing to check (see the script's docstring
+for how).
 
 Also worth doing before relying on this long-term: automated/bot access may
 be against Office Ally's Terms of Service, and it's worth asking their
 support whether a bulk or API export already exists for the Medications tab
--- that would be faster and far more reliable than screen-scraping.
+-- that would be faster and far more reliable than screen-scraping. Also
+note the patient list is practice-wide (all of Prime Medical), not scoped to
+one provider -- use `--last-names-file` to restrict which patients get
+scraped if you don't want everyone.
 
 ```bash
 playwright install chromium
-export OFFICE_ALLY_USERNAME=...
-export OFFICE_ALLY_PASSWORD=...
-python3 scripts/scrape_office_ally.py --out-dir ./scraped_pdfs --limit 5 --headed
+python3 scripts/scrape_office_ally.py --out-dir ./scraped_pdfs --limit 5
 ```
 
-Start with `--limit 5 --headed` so you can watch it run before pointing it at
-your full panel.
+A browser window opens; log in normally, then press Enter in the terminal to
+continue. Start with `--limit 5` so you can watch the first few patients run
+correctly before pointing it at the full list.
 
 ### 2. `scripts/bulk_review.py`
 
